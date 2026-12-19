@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: floodlens-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-floodlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-floodlens_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-floodlens}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - floodlens_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-floodlens} -d ${POSTGRES_DB:-floodlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: floodlens-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-floodlens}:${POSTGRES_PASSWORD:-floodlens_dev_password}@db:5432/${POSTGRES_DB:-floodlens}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      UPLOAD_STORAGE_DIR: /app/storage/uploads
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - floodlens_uploads:/app/storage/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: floodlens-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
+      NEXT_PUBLIC_DEFAULT_MAP_LAT: ${NEXT_PUBLIC_DEFAULT_MAP_LAT:-18.5987}
+      NEXT_PUBLIC_DEFAULT_MAP_LNG: ${NEXT_PUBLIC_DEFAULT_MAP_LNG:-73.7604}
+      NEXT_PUBLIC_DEFAULT_MAP_ZOOM: ${NEXT_PUBLIC_DEFAULT_MAP_ZOOM:-14}
+    ports:
+      - "3000:3000"
+
+volumes:
+  floodlens_pgdata:
+  floodlens_uploads:

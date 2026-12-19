@@ -1,0 +1,14 @@
+{
+  "source": "OpenStreetMap API v0.6",
+  "license": "Open Database License (ODbL) - (c) OpenStreetMap contributors",
+  "area": "Wakad, Pimpri-Chinchwad, Maharashtra, India",
+  "bbox": {
+    "south": 18.584,
+    "west": 73.742,
+    "north": 18.614,
+    "east": 73.778
+  },
+  "fetched_at": "2026-12-17T08:52:55.481700+00:00",
+  "road_segments_count": 2461,
+  "assets_count": 86
+}
