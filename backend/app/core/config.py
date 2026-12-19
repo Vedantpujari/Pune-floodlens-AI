@@ -1,10 +1,24 @@
 """Application configuration loaded from environment variables."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_db_url() -> str:
+    # On Vercel serverless functions, the app filesystem is read-only except /tmp.
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/floodlens_dev.db"
+    return "sqlite:///./floodlens_dev.db"
+
+
+def _default_upload_dir() -> str:
+    if os.environ.get("VERCEL"):
+        return "/tmp/floodlens_uploads"
+    return "./storage/uploads"
 
 
 class Settings(BaseSettings):
@@ -17,10 +31,11 @@ class Settings(BaseSettings):
 
     # Defaults to local SQLite for zero-friction dev if PostgreSQL/PostGIS is not running;
     # set DATABASE_URL=postgresql+psycopg://... for PostGIS production/Docker mode.
-    database_url: str = "sqlite:///./floodlens_dev.db"
+    database_url: str = _default_db_url()
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
-    upload_storage_dir: str = "./storage/uploads"
+    upload_storage_dir: str = _default_upload_dir()
+    enable_demo_seed: bool = False
     max_upload_mb: int = 8
 
     jwt_secret_key: str = "dev-only-change-me-in-production-floodlens-2026"
@@ -54,7 +69,10 @@ class Settings(BaseSettings):
 
     @property
     def data_dir(self) -> Path:
-        return Path(__file__).resolve().parents[3] / "data" / "osm"
+        root_candidate = Path(__file__).resolve().parents[3] / "data" / "osm"
+        if root_candidate.exists():
+            return root_candidate
+        return Path(__file__).resolve().parents[2] / "data" / "osm"
 
 
 @lru_cache

@@ -10,7 +10,10 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.db.session import SessionLocal
+from app.db.base import Base
+from app.db.session import SessionLocal, engine
+import app.models  # noqa: F401
+from app.models.report import Report
 from app.models.road_segment import RoadSegment
 from app.services.osm_importer import import_wakad_assets, import_wakad_roads
 from sqlalchemy import func, select
@@ -18,6 +21,9 @@ from sqlalchemy import func, select
 settings = get_settings()
 configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
+
+
+import os
 
 
 @asynccontextmanager
@@ -32,6 +38,10 @@ async def lifespan(_app: FastAPI):
             "Set a strong random JWT_SECRET_KEY via environment variables."
         )
     try:
+        # In serverless ephemeral SQLite mode (e.g. Vercel without Postgres), ensure schema exists.
+        if os.environ.get("VERCEL") and not settings.is_postgres:
+            Base.metadata.create_all(bind=engine)
+
         with SessionLocal() as db:
             road_count = db.scalar(select(func.count(RoadSegment.id))) or 0
             if road_count == 0:
@@ -43,6 +53,16 @@ async def lifespan(_app: FastAPI):
                 if assets_file.exists():
                     logger.info("Importing Wakad OSM assets from %s", assets_file)
                     import_wakad_assets(db, assets_file)
+
+            if settings.enable_demo_seed:
+                demo_count = db.scalar(
+                    select(func.count(Report.id)).where(Report.is_demo.is_(True))
+                ) or 0
+                if demo_count == 0:
+                    from app.services.demo_seed import seed_lightweight_demo_records
+
+                    logger.info("ENABLE_DEMO_SEED active; seeding labeled DEMO DATA records")
+                    seed_lightweight_demo_records(db)
     except Exception as exc:
         logger.warning("Startup OSM auto-import skipped or failed: %s", exc)
     yield
