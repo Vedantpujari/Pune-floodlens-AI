@@ -2,10 +2,15 @@
 
 **From Flood Intelligence to Faster Civic Action.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-09090b)](https://pune-floodlens-ai.vercel.app)
+[![API Docs](https://img.shields.io/badge/API_Docs-FastAPI_Swagger-2563eb)](https://pune-floodlens-api.vercel.app/docs)
 [![CI — Backend & Frontend](https://img.shields.io/badge/CI-GitHub_Actions-2563eb)](#verification--tests)
 [![Frontend](https://img.shields.io/badge/Frontend-Next.js_15_·_React_19_·_TypeScript-09090b)](#architecture--tech-stack)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI_·_SQLAlchemy_2_·_PostGIS-2563eb)](#architecture--tech-stack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16a34a)](LICENSE)
+
+> **Live Prototype:** [pune-floodlens-ai.vercel.app](https://pune-floodlens-ai.vercel.app) · **API Docs:** [pune-floodlens-api.vercel.app/docs](https://pune-floodlens-api.vercel.app/docs)  
+> *(The public demo runs on free Vercel serverless hosting with auto-seeded OpenStreetMap Wakad data and labeled `[DEMO DATA]` records. It uses ephemeral SQLite on cold starts unless connected to PostgreSQL/PostGIS via `DATABASE_URL`.)*
 
 An AI-assisted urban flood impact intelligence and civic-tech decision-support platform built for **Pimpri-Chinchwad Municipal Corporation (PCMC)**, focused on **Wakad, Pimpri-Chinchwad, Maharashtra, India**.
 
